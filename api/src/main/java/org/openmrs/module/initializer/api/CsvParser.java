@@ -176,7 +176,9 @@ public abstract class CsvParser<T extends OpenmrsObject, LP extends BaseLineProc
 				break;
 			}
 			
-			lines.add(line);
+			if (Arrays.stream(line).anyMatch(Objects::nonNull)) {
+				lines.add(line);
+			}
 		}
 		
 		return lines;

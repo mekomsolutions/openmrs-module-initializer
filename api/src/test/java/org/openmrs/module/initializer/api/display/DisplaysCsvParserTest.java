@@ -1,9 +1,15 @@
 package org.openmrs.module.initializer.api.display;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -34,6 +40,17 @@ public class DisplaysCsvParserTest {
 		displayParser.setBootstrapParser(someParser);
 	}
 	
+	@Test
+	public void getLines_shouldSkipBlankRecordsWithoutLosingLaterValues() throws IOException {
+		String csv = "uuid,display\nfirst,One\n\n , \n, Two \n,,\n\n";
+		displayParser.setInputStream(new ByteArrayInputStream(csv.getBytes(StandardCharsets.UTF_8)));
+
+		List<String[]> lines = displayParser.getLines();
+		assertEquals(2, lines.size());
+		assertArrayEquals(new String[] { "first", "One" }, lines.get(0));
+		assertArrayEquals(new String[] { null, "Two" }, lines.get(1));
+	}
+
 	@Test
 	public void bootstrap_shouldBootstrapObjectGivenUuidPresentAndObjectNotVoid() {
 		// Setup
